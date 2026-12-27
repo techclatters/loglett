@@ -1,0 +1,47 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.js
+
+# testing
+/coverage
+
+# cache
+.turbo
+
+# misc
+.DS_Store
+*.pem
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# local env files
+.env*
+.env.*
+!.env.example
+
+# build output
+out/
+build/
+dist/
+
+# plasmo
+.plasmo
+
+# playwright
+/test-results/
+/playwright-report/
+
+# bpp
+keys.json
+
+# typescript
+.tsbuildinfo
+
+# editor
+.vscode/
+.idea/
