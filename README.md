@@ -48,16 +48,18 @@ full app (daily canvas + analytics + settings).
 
 ## Scripts
 
-| Command             | Purpose                                   |
-| ------------------- | ----------------------------------------- |
-| `npm run dev`       | Development server with HMR               |
-| `npm run build`     | Production build                          |
-| `npm run package`   | Package a distributable zip               |
-| `npm test`          | Run unit + integration tests (Vitest)     |
-| `npm run coverage`  | Test coverage report (`src/lib`, `src/db`, …) |
-| `npm run test:e2e`  | Playwright E2E (builds, then drives Chromium) |
-| `npm run lint`      | ESLint (flat config, strict)              |
-| `npm run format`    | Prettier                                  |
+| Command               | Purpose                                                    |
+| --------------------- | ---------------------------------------------------------- |
+| `npm run dev`         | Development server with HMR                                |
+| `npm run build`       | Production build                                           |
+| `npm run package`     | Package a distributable zip                                |
+| `npm test`            | Run unit + integration tests (Vitest)                      |
+| `npm run coverage`    | Test coverage report (`src/lib`, `src/db`, …)              |
+| `npm run test:e2e`    | Playwright E2E (builds, then drives Chromium)              |
+| `npm run lint`        | ESLint (flat config, strict)                               |
+| `npm run format`      | Prettier                                                   |
+| `npm run screenshots` | Generate Chrome Web Store screenshots into `store-assets/` |
+| `npm run promo-tile`  | Generate the 440×280 store promo tile                      |
 
 ## Architecture
 
@@ -70,7 +72,7 @@ src/
   theme/           Light/dark theme engine (CSS variables)
   components/
     ui/            Reusable primitives (Button, Card, Input, Modal, Chip, …)
-    layout/        AppShell, Sidebar, CalendarNav, ThemeToggle
+    layout/        AppShell, Sidebar, CalendarNav, ThemeToggle, WelcomeCard
     modules/       Pluggable entry modules (Journal, Work, Mood, Health, Custom)
   views/           DailyView, AnalyticsView, SettingsView, StickerLayer
   popup.tsx        Quick-capture popup
@@ -108,9 +110,31 @@ so the tests can discover the extension id. Requires a one-time
 ## Notes
 
 - The extension requests **no permissions** — it is fully local.
-- Google Fonts are loaded via `@import` (graceful fallback to system cursive).
+- Fonts (Caveat + Nunito) are **self-hosted** in `src/fonts/` (OFL-licensed,
+  latin subset) — the extension makes zero network requests.
 - Google Docs export is the future OAuth seam; the plain-text builder
   (`src/lib/export.ts`) is the current, dependency-free path.
+
+## Publishing to the Chrome Web Store
+
+Checklist for the first release:
+
+1. `npm run build` → upload `build/chrome-mv3-prod` (or the zip from
+   `npm run package`) to the [developer dashboard](https://chrome.google.com/webstore/devconsole).
+2. **Icon**: `assets/icon.png` (128×128 is generated from the 512×512 source
+   at build time by Plasmo).
+3. **Promo tile**: `assets/promo-tile.png` (440×280) — regenerate with
+   `npm run promo-tile`.
+4. **Screenshots**: run `npm run screenshots` (requires
+   `npx playwright install chromium` once); it seeds demo data and captures
+   `store-assets/01…06` at store sizes.
+5. **Privacy policy**: host [`PRIVACY.md`](./PRIVACY.md) anywhere public
+   (e.g. a GitHub Pages site or this repo's raw URL) and paste the link in
+   the dashboard.
+6. **Data safety form**: answer "Does your item collect or transmit user
+   data?" → **No** for every category; the extension has no network access,
+   no permissions, and stores everything locally.
+7. Single purpose: "A local-first daily journal and life tracker."
 
 ## Roadmap / future-proofing
 

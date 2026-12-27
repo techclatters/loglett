@@ -1,4 +1,21 @@
-@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@400;600;700&family=Nunito:wght@400;500;600;700;800&display=swap");
+/* Self-hosted variable fonts (latin subset) — Loglett makes zero network
+   requests. Fonts are licensed under the SIL Open Font License; see the
+   OFL.txt files alongside these woff2 files. */
+@font-face {
+  font-family: "Caveat";
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./fonts/caveat-latin-var.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("./fonts/nunito-latin-var.woff2") format("woff2");
+}
 
 @tailwind base;
 @tailwind components;
@@ -44,7 +61,8 @@
   body {
     @apply bg-paper text-ink font-sans antialiased;
     /* warm top glow + subtle paper grain dots + soft vignette */
-    background-image: radial-gradient(
+    background-image:
+      radial-gradient(
         120% 90% at 50% -10%,
         rgb(var(--c-accent) / 0.08),
         transparent 60%
@@ -52,13 +70,22 @@
       radial-gradient(rgb(0 0 0 / 0.025) 1px, transparent 1px),
       radial-gradient(rgb(0 0 0 / 0.02) 1px, transparent 1px),
       radial-gradient(140% 100% at 50% 120%, rgb(0 0 0 / 0.05), transparent 55%);
-    background-size: 100% 100%, 22px 22px, 22px 22px, 100% 100%;
-    background-position: 0 0, 0 0, 11px 11px, 0 0;
+    background-size:
+      100% 100%,
+      22px 22px,
+      22px 22px,
+      100% 100%;
+    background-position:
+      0 0,
+      0 0,
+      11px 11px,
+      0 0;
     background-attachment: fixed;
   }
 
   .dark body {
-    background-image: radial-gradient(
+    background-image:
+      radial-gradient(
         120% 90% at 50% -10%,
         rgb(var(--c-accent) / 0.12),
         transparent 60%
@@ -66,8 +93,16 @@
       radial-gradient(rgb(255 255 255 / 0.02) 1px, transparent 1px),
       radial-gradient(rgb(255 255 255 / 0.015) 1px, transparent 1px),
       radial-gradient(140% 100% at 50% 120%, rgb(0 0 0 / 0.35), transparent 55%);
-    background-size: 100% 100%, 22px 22px, 22px 22px, 100% 100%;
-    background-position: 0 0, 0 0, 11px 11px, 0 0;
+    background-size:
+      100% 100%,
+      22px 22px,
+      22px 22px,
+      100% 100%;
+    background-position:
+      0 0,
+      0 0,
+      11px 11px,
+      0 0;
   }
 
   ::selection {

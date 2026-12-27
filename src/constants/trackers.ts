@@ -139,3 +139,6 @@ export const PROFILE_STORAGE_KEY = "loglett.profile"
 
 /** Storage key for the daily-view module layout (localStorage). */
 export const MODULE_STORAGE_KEY = "loglett.modules"
+
+/** Storage key marking the first-run welcome as seen (localStorage). */
+export const WELCOME_STORAGE_KEY = "loglett.welcome"

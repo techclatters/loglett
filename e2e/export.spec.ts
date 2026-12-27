@@ -1,20 +1,22 @@
 import fs from "node:fs"
 
-import { expect, test } from "./fixtures"
+import type { BrowserContext } from "@playwright/test"
+
+import { expect, openApp, test } from "./fixtures"
 
 const appUrl = (id: string) => `chrome-extension://${id}/tabs/daily.html`
 
-async function openDailyWithText(page: import("@playwright/test").Page, id: string) {
-  await page.goto(appUrl(id))
+async function openDailyWithText(context: BrowserContext, id: string) {
+  const page = await openApp(context, appUrl(id))
   await page.getByTestId("nav-daily").click()
   await page.getByTestId("journal-input").fill("Export test content")
   await page.getByTestId("journal-input").blur()
   await page.waitForTimeout(400)
+  return page
 }
 
 test("exports the day as Markdown", async ({ context, extensionId }) => {
-  const page = await context.newPage()
-  await openDailyWithText(page, extensionId)
+  const page = await openDailyWithText(context, extensionId)
 
   const downloadPromise = page.waitForEvent("download")
   await page.getByTestId("export-button").click()
@@ -27,9 +29,11 @@ test("exports the day as Markdown", async ({ context, extensionId }) => {
   expect(content).toContain("Export test content")
 })
 
-test("exports the day as HTML with a chosen theme", async ({ context, extensionId }) => {
-  const page = await context.newPage()
-  await openDailyWithText(page, extensionId)
+test("exports the day as HTML with a chosen theme", async ({
+  context,
+  extensionId
+}) => {
+  const page = await openDailyWithText(context, extensionId)
 
   const downloadPromise = page.waitForEvent("download")
   await page.getByTestId("export-button").click()
@@ -44,9 +48,11 @@ test("exports the day as HTML with a chosen theme", async ({ context, extensionI
   expect(content).toContain("--bg:#1F1B17") // dark theme applied
 })
 
-test("exports the day as PDF with a chosen theme", async ({ context, extensionId }) => {
-  const page = await context.newPage()
-  await openDailyWithText(page, extensionId)
+test("exports the day as PDF with a chosen theme", async ({
+  context,
+  extensionId
+}) => {
+  const page = await openDailyWithText(context, extensionId)
 
   const downloadPromise = page.waitForEvent("download")
   await page.getByTestId("export-button").click()

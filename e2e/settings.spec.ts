@@ -1,10 +1,12 @@
-import { expect, test } from "./fixtures"
+import { expect, openApp, test } from "./fixtures"
 
 const appUrl = (id: string) => `chrome-extension://${id}/tabs/daily.html`
 
-test("creates and deletes a custom tracker", async ({ context, extensionId }) => {
-  const page = await context.newPage()
-  await page.goto(appUrl(extensionId))
+test("creates and deletes a custom tracker", async ({
+  context,
+  extensionId
+}) => {
+  const page = await openApp(context, appUrl(extensionId))
 
   await page.getByTestId("nav-settings").click()
 
@@ -17,9 +19,11 @@ test("creates and deletes a custom tracker", async ({ context, extensionId }) =>
   await expect(page.getByText("Water", { exact: true })).toHaveCount(0)
 })
 
-test("hiding a block removes it from the daily view", async ({ context, extensionId }) => {
-  const page = await context.newPage()
-  await page.goto(appUrl(extensionId))
+test("hiding a block removes it from the daily view", async ({
+  context,
+  extensionId
+}) => {
+  const page = await openApp(context, appUrl(extensionId))
 
   await page.getByTestId("nav-settings").click()
   await page.getByLabel("Hide Work & Time").click()

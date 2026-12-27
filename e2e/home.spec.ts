@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures"
+import { expect, openApp, test } from "./fixtures"
 
 const appUrl = (id: string) => `chrome-extension://${id}/tabs/daily.html`
 
@@ -6,8 +6,7 @@ test("home page shows the month calendar and stats", async ({
   context,
   extensionId
 }) => {
-  const page = await context.newPage()
-  await page.goto(appUrl(extensionId))
+  const page = await openApp(context, appUrl(extensionId))
 
   await expect(page.getByText("Your junk book at a glance.")).toBeVisible()
   await expect(page.getByText("Active days")).toBeVisible()
@@ -18,8 +17,7 @@ test("clicking the logo returns home from another view", async ({
   context,
   extensionId
 }) => {
-  const page = await context.newPage()
-  await page.goto(appUrl(extensionId))
+  const page = await openApp(context, appUrl(extensionId))
 
   await page.getByTestId("nav-daily").click()
   await expect(page.getByTestId("journal-input")).toBeVisible()

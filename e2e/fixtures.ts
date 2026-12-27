@@ -1,7 +1,8 @@
 import {
   test as base,
   chromium,
-  type BrowserContext
+  type BrowserContext,
+  type Page
 } from "@playwright/test"
 import fs from "node:fs"
 import os from "node:os"
@@ -43,6 +44,23 @@ export const test = base.extend<ExtensionFixtures>({
 })
 
 export const expect = test.expect
+
+/**
+ * Opens an app page with the first-run welcome pre-dismissed, so flows start
+ * on a clean UI. Use the plain `context.newPage()` in tests that exercise the
+ * welcome itself.
+ */
+export async function openApp(
+  context: BrowserContext,
+  pageUrl: string
+): Promise<Page> {
+  const page = await context.newPage()
+  await page.addInitScript(() => {
+    localStorage.setItem("loglett.welcome", "seen")
+  })
+  await page.goto(pageUrl)
+  return page
+}
 
 async function waitForExtensionId(context: BrowserContext): Promise<string> {
   const deadline = Date.now() + 15_000

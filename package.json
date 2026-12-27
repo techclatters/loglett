@@ -1,7 +1,7 @@
 {
   "name": "loglett",
   "displayName": "Loglett",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "description": "A cozy, local-first daily journal and life tracker for Chrome.",
   "author": "Scarlett",
   "license": "MIT",
@@ -14,7 +14,9 @@
     "coverage": "vitest run --coverage",
     "test:e2e": "playwright test",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "screenshots": "node scripts/screenshots.mjs",
+    "promo-tile": "node scripts/generate-promo-tile.mjs"
   },
   "dependencies": {
     "dexie": "^4.0.11",
