@@ -120,8 +120,9 @@ await seeder.evaluate(async () => {
       "[type+dateId]": ["MOOD", id],
       payload: { value, tags }
     })
-    // Work on most weekdays-ish days: 9:30–~17:30 with a 30m lunch break.
-    if (i % 7 !== 6 && i % 7 !== 0) {
+    // Work on most days (incl. today, so the daily shot shows a session):
+    // 9:30–~17:30 with a 30m lunch break.
+    if (i % 7 !== 6) {
       const start = at(id, 9, 30)
       const end = at(id, 17, 0) + (j % 3) * 20 * 60000
       entries.push({
@@ -214,6 +215,21 @@ await seeder.evaluate(async () => {
     { id: "l-cafe", name: "Café", createdAt: Date.now() },
     { id: "l-gym", name: "Gym", createdAt: Date.now() }
   ]
+  // A couple of pasted stickers on today's journal page (junk-book look).
+  const todayId = dayId(today)
+  const dailyLogs = [
+    {
+      id: todayId,
+      date: at(todayId, 0, 0),
+      themeConfig: {
+        decorations: [
+          { id: "d-1", kind: "emoji", emoji: "🌸", x: 8, y: 6, size: 44, rotation: -12 },
+          { id: "d-2", kind: "emoji", emoji: "☕", x: 86, y: 10, size: 40, rotation: 9 },
+          { id: "d-3", kind: "emoji", emoji: "⭐", x: 12, y: 78, size: 34, rotation: 18 }
+        ]
+      }
+    }
+  ]
 
   // The popup's own Dexie instance owns the schema (created on mount above).
   // Open the existing database without a version and poll until its stores
@@ -242,13 +258,14 @@ await seeder.evaluate(async () => {
   if (!db) throw new Error("Loglett DB never became ready")
 
   const tx = db.transaction(
-    ["trackerEntries", "customTrackers", "people", "locations"],
+    ["trackerEntries", "customTrackers", "people", "locations", "dailyLogs"],
     "readwrite"
   )
   for (const e of entries) tx.objectStore("trackerEntries").put(e)
   for (const def of defs) tx.objectStore("customTrackers").put(def)
   for (const p of people) tx.objectStore("people").put(p)
   for (const l of locations) tx.objectStore("locations").put(l)
+  for (const log of dailyLogs) tx.objectStore("dailyLogs").put(log)
   await new Promise((resolve, reject) => {
     tx.oncomplete = resolve
     tx.onerror = () => reject(tx.error)
@@ -259,55 +276,55 @@ await seeder.evaluate(async () => {
 })
 await seeder.close()
 
+// Start from a clean slate so old captures never linger beside new ones.
+for (const f of fs.readdirSync(outDir)) fs.rmSync(path.join(outDir, f))
+
 const page = await context.newPage()
 const shot = (name) => page.screenshot({ path: path.join(outDir, name) })
 const settle = () =>
   page.evaluate(() => document.fonts.ready).then(() => page.waitForTimeout(500))
 
-// 1. First-run welcome (fresh profile, seeded data glowing behind it).
+// First load shows the welcome modal; dismiss it to reach the app.
 await page.goto(appUrl)
 await page.getByRole("dialog").waitFor()
-await settle()
-await shot("01-welcome.png")
-
-// 2. Home calendar.
 await page.getByRole("button", { name: /start journaling/i }).click()
 await page.waitForTimeout(400)
-await shot("02-home.png")
 
-// 3. Daily canvas (light).
+// 1. Home: month calendar with per-day snapshots.
+await shot("01-home.png")
+
+// 2. Daily canvas: journal page with stickers and mood.
 await page.getByTestId("nav-daily").click()
 await page.getByTestId("journal-input").waitFor()
 await settle()
-await shot("03-daily.png")
+await shot("02-journal.png")
 
-// 4. Daily canvas (dark).
-await page.evaluate(() => localStorage.setItem("loglett.theme", "dark"))
-await page.reload()
-await page.getByTestId("nav-daily").click()
-await page.getByTestId("journal-input").waitFor()
-await settle()
-await shot("04-daily-dark.png")
+// 3. Tracking: work session + health + custom tracker modules.
+await page
+  .getByTestId("work-clock-in")
+  .or(page.getByTestId("work-clock-out"))
+  .first()
+  .scrollIntoViewIfNeeded()
+await page.waitForTimeout(400)
+await shot("03-tracking.png")
 
-// 5. Analytics.
-await page.evaluate(() => localStorage.setItem("loglett.theme", "light"))
-await page.reload()
+// 4. Analytics charts.
 await page.getByTestId("nav-analytics").click()
 await page.waitForTimeout(1500) // let chart animations finish
 await settle()
-await shot("05-analytics.png")
+await shot("04-analytics.png")
 await page.close()
 
-// 6. Popup (640x400 store size).
+// 5. Popup quick capture (640x400 store size).
 const popupPage = await context.newPage()
 await popupPage.setViewportSize({ width: 640, height: 400 })
 await popupPage.goto(popupUrl)
 await popupPage.getByText("Open full notebook").waitFor()
 await popupPage.evaluate(() => document.fonts.ready)
 await popupPage.waitForTimeout(400)
-await popupPage.screenshot({ path: path.join(outDir, "06-popup.png") })
+await popupPage.screenshot({ path: path.join(outDir, "05-popup.png") })
 await popupPage.close()
 
 await context.close()
 fs.rmSync(userDataDir, { recursive: true, force: true })
-console.log(`Wrote 6 screenshots to ${outDir}`)
+console.log(`Wrote 5 screenshots to ${outDir}`)
